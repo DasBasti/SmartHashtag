@@ -259,7 +259,7 @@ class SmartHashtagDataUpdateCoordinator(DataUpdateCoordinator):
         ) from exception
 
     def _update_activity_intervals(self) -> None:
-        """Poll faster while a vehicle is charging or driving.
+        """Poll faster while a vehicle is charging, discharging (V2L) or driving.
 
         Runs once per successful refresh. Deciding this here instead of in the
         sensors' state getters keeps rendering free of side effects and stops
@@ -269,7 +269,8 @@ class SmartHashtagDataUpdateCoordinator(DataUpdateCoordinator):
         vehicles = list((self.account.vehicles or {}).values())
 
         charging = [_is_charging(vehicle) for vehicle in vehicles]
-        if any(state is True for state in charging):
+        discharging = any(_is_discharging(vehicle) for vehicle in vehicles)
+        if discharging or any(state is True for state in charging):
             self.set_update_interval(
                 "charging",
                 timedelta(
@@ -346,6 +347,12 @@ def _is_charging(vehicle: Any) -> bool | None:
     if status is not None:
         return str(status).upper() in _CHARGING_STATES
     return None
+
+
+def _is_discharging(vehicle: Any) -> bool:
+    """Return true if the vehicle powers an external load (V2L)."""
+    battery = getattr(vehicle, "battery", None)
+    return getattr(battery, "is_discharging", None) is True
 
 
 def _is_driving(vehicle: Any) -> bool:
