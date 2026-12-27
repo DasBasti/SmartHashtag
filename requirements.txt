@@ -1,2 +1,2 @@
 colorlog==6.12.0
-pysmarthashtag==0.15.2
+pysmarthashtag @ git+https://github.com/DasBasti/pySmartHashtag@716690c5c5664af4361886b5195a6a601ea475d4
