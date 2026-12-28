@@ -87,6 +87,13 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install -r requirements_test.txt
+      # Home Assistant pins its own dependencies in package_constraints.txt, but pip
+      # does not know about it and picks newer, incompatible ones (e.g. habluetooth).
+      # The file belongs to the installed version, so it can only be used afterwards.
+      - name: Align dependencies with Home Assistant
+        run: |
+          constraints="$(python -c 'from importlib.util import find_spec; print(find_spec("homeassistant").submodule_search_locations[0])')/package_constraints.txt"
+          pip install -r requirements_test.txt -c "$constraints"
       - name: Tests suite
         run: |
           pytest --cov=custom_components --cov-report=xml --cov-report=term-missing --cov-fail-under=80 tests/
