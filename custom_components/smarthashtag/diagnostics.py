@@ -28,6 +28,14 @@ TO_REDACT = {
     "token",
     "accessToken",
     "refreshToken",
+    # SIM card, telematics unit and vehicle registration
+    "iccid",
+    "msisdn",
+    "temId",
+    "ihuId",
+    "id",
+    "plateNo",
+    "engineNo",
 }
 
 VIN_PATTERN = re.compile(r"\b[A-HJ-NPR-Z0-9]{17}\b")
