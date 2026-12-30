@@ -162,7 +162,8 @@
           "not_connected": "not connected",
           "dc_connected": "dc connected",
           "plugged_not_charging": "plugged, not charging",
-          "charging": "charging"
+          "charging": "charging",
+          "v2l_connected": "V2L connected"
         }
       },
       "is_charger_connected": {
