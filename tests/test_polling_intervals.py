@@ -247,6 +247,25 @@ async def test_charging_interval_follows_charging_current(
 
 
 @pytest.mark.asyncio()
+async def test_charging_interval_applies_while_discharging(
+    hass: HomeAssistant, smart_fixture: respx.Router
+):
+    """V2L uses the charging interval although no charging current flows."""
+    coordinator, vehicle = await _setup_entry(
+        hass, options={CONF_CHARGING_INTERVAL: 45}
+    )
+    vehicle.battery.charging_current = ValueWithUnit(0.0, "A")
+
+    vehicle.battery.is_discharging = True
+    coordinator._update_activity_intervals()
+    assert coordinator._update_intervals["charging"] == timedelta(seconds=45)
+
+    vehicle.battery.is_discharging = False
+    coordinator._update_activity_intervals()
+    assert "charging" not in coordinator._update_intervals
+
+
+@pytest.mark.asyncio()
 async def test_unknown_charging_current_falls_back_to_status(
     hass: HomeAssistant, smart_fixture: respx.Router
 ):

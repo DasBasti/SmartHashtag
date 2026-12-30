@@ -157,7 +157,7 @@ class SmartHashtagBatteryRangeSensor(SmartHashtagEntity, SensorEntity):
                 remove_vin_from_key(self.entity_description.key),
             )
 
-            if "charging_power" in self.entity_description.key:
+            if remove_vin_from_key(self.entity_description.key) == "charging_power":
                 # Store valid non-zero values for future use
                 if data.value is not None and data.value != 0:
                     self._last_valid_value = data.value

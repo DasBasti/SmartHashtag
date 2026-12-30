@@ -149,7 +149,8 @@
           "invalid": "ungültig",
           "plugged_in": "eingesteckt",
           "waiting_for_charging": "wartet auf Ladung",
-          "target_reached": "Ziel erreicht"
+          "target_reached": "Ziel erreicht",
+          "discharging": "entladen (V2L)"
         }
       },
       "charging_status_raw": {
@@ -161,7 +162,8 @@
           "not_connected": "nicht verbunden",
           "dc_connected": "dc verbunden",
           "plugged_not_charging": "verbunden, nicht ladend",
-          "charging": "laden"
+          "charging": "laden",
+          "v2l_connected": "V2L verbunden"
         }
       },
       "is_charger_connected": {
@@ -175,6 +177,15 @@
       },
       "charging_power": {
         "name": "Ladeleistung"
+      },
+      "discharging_voltage": {
+        "name": "Entladespannung"
+      },
+      "discharging_current": {
+        "name": "Entladestrom"
+      },
+      "discharging_power": {
+        "name": "Entladeleistung"
       },
       "charging_time_remaining": {
         "name": "Verbleibende Ladezeit"
