@@ -221,7 +221,8 @@ class SmartHashtagBatteryRangeSensor(SmartHashtagEntity, SensorEntity):
             if isinstance(data, ValueWithUnit):
                 return data.unit
 
-            return data
+            # Plain values such as is_charger_connected carry no unit of their own.
+            return self.entity_description.native_unit_of_measurement
 
         except AttributeError as err:
             LOGGER.debug(

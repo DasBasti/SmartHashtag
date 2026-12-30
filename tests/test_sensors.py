@@ -731,6 +731,43 @@ async def test_sensor_remaining_range(hass: HomeAssistant, smart_fixture: respx.
 
 
 @pytest.mark.asyncio()
+@pytest.mark.parametrize("connected", [True, False])
+async def test_charger_connected_has_no_unit(
+    hass: HomeAssistant, smart_fixture: respx.Router, connected: bool
+):
+    """
+    Test that the charger connected sensor does not report its value as its unit.
+
+    The boolean used to end up in unit_of_measurement as well, which Home Assistant
+    displayed as "True true" and which broke API clients that expect a string there.
+    """
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            "username": "sample_user",
+            "password": "sample_password",
+            "vehicle": "TestVIN0000000001",
+        },
+    )
+
+    entry.add_to_hass(hass)
+
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    coordinator = entry.runtime_data
+    vehicle = coordinator.account.vehicles["TestVIN0000000001"]
+    vehicle.battery.is_charger_connected = connected
+    coordinator.async_update_listeners()
+    await hass.async_block_till_done()
+
+    state = hass.states.get("sensor.smart_charger_connected")
+    assert state is not None
+    assert state.state == str(connected)
+    assert "unit_of_measurement" not in state.attributes
+
+
+@pytest.mark.asyncio()
 async def test_native_unit_of_measurement_with_none_vehicle(
     hass: HomeAssistant, smart_fixture: respx.Router
 ):
