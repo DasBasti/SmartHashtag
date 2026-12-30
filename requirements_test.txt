@@ -1,5 +1,5 @@
 -r requirements.txt
-pysmarthashtag @ git+https://github.com/DasBasti/pySmartHashtag@295c2f9f9ad13ebfd6e316dc6b80fe1d361b6cbc
+pysmarthashtag==0.16.0
 pytest-homeassistant-custom-component>=0.13.375
 pytest-cov
 pytest-asyncio

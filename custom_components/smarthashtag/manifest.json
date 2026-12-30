@@ -7,8 +7,6 @@
   "integration_type": "device",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/DasBasti/SmartHashtag/issues",
-  "requirements": [
-    "pysmarthashtag @ git+https://github.com/DasBasti/pySmartHashtag@295c2f9f9ad13ebfd6e316dc6b80fe1d361b6cbc"
-  ],
+  "requirements": ["pysmarthashtag==0.16.0"],
   "version": "0.13.0"
 }
