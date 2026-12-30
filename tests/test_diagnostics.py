@@ -25,6 +25,13 @@ async def test_diagnostics_redacts_sensitive_data(hass: HomeAssistant):
             "seriesCodeVs": "HC11",
             "position": {"latitude": 52.5, "longitude": 13.4},
             "note": f"car {VIN}",
+            "id": 7654321,
+            "iccid": "89000000000000000001",
+            "msisdn": "882000000000001",
+            "temId": "V89000000000000000000002",
+            "ihuId": "0000000000000003P0000004",
+            "plateNo": "B-XY 987",
+            "engineNo": "ENGINE0005",
         }
     )
     entry.runtime_data = SimpleNamespace(
@@ -36,6 +43,19 @@ async def test_diagnostics_redacts_sensitive_data(hass: HomeAssistant):
     result = await async_get_config_entry_diagnostics(hass, entry)
     dumped = str(result)
 
-    for secret in ("me@example.com", "secret", VIN, "52.5", "13.4"):
+    for secret in (
+        "me@example.com",
+        "secret",
+        VIN,
+        "52.5",
+        "13.4",
+        "7654321",
+        "89000000000000000001",
+        "882000000000001",
+        "V89000000000000000000002",
+        "0000000000000003P0000004",
+        "B-XY 987",
+        "ENGINE0005",
+    ):
         assert secret not in dumped
     assert result["vehicles"]["vehicle_0"]["seriesCodeVs"] == "HC11"
