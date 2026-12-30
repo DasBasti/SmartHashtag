@@ -264,6 +264,59 @@ async def test_charging_ac_power_updates(
 
 
 @pytest.mark.asyncio()
+async def test_discharging_updates(hass: HomeAssistant, smart_fixture: respx.Router):
+    """V2L shows up as status and as its own sensors, and ends again (issue #530)."""
+    discharge = ("230.0", "8.0")
+    charger_state = "0"
+
+    async def simulate_v2l(request: Request, route: respx.Route) -> Response:
+        response = load_response(RESPONSE_DIR / "vehicle_info.json")
+        ev_status = response["data"]["vehicleStatus"]["additionalVehicleStatus"][
+            "electricVehicleStatus"
+        ]
+        ev_status["chargerState"] = charger_state
+        ev_status["chargeUAct"] = "0.0"
+        ev_status["chargeIAct"] = "0.0"
+        ev_status["disChargeUAct"], ev_status["disChargeIAct"] = discharge
+        return Response(200, json=response)
+
+    smart_fixture.get(
+        "https://api.ecloudeu.com/remote-control/vehicle/status/TestVIN0000000001?latest=True&target=basic%2Cmore&userId=112233",
+    ).mock(side_effect=simulate_v2l)
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            "username": "sample_user",
+            "password": "sample_password",
+            "vehicle": "TestVIN0000000001",
+        },
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get("sensor.smart_charging_status").state == "discharging"
+    assert hass.states.get("sensor.smart_charging_power").state == "0.0"
+    assert hass.states.get("sensor.smart_discharging_voltage").state == "230.0"
+    assert hass.states.get("sensor.smart_discharging_current").state == "8.0"
+    assert hass.states.get("sensor.smart_discharging_power").state == "1840.0"
+
+    discharge = ("0.0", "0.0")
+    await entry.runtime_data.async_refresh()
+
+    assert hass.states.get("sensor.smart_charging_status").state == "not_charging"
+    assert hass.states.get("sensor.smart_discharging_power").state == "0.0"
+
+    # Charging power holds its last value while charging; discharging power must not.
+    charger_state = "2"
+    await entry.runtime_data.async_refresh()
+
+    assert hass.states.get("sensor.smart_charging_status").state == "charging"
+    assert hass.states.get("sensor.smart_discharging_power").state == "0.0"
+
+
+@pytest.mark.asyncio()
 async def test_charging_dc_power_updates(
     hass: HomeAssistant, smart_fixture: respx.Router
 ):

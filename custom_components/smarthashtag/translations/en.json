@@ -149,7 +149,8 @@
           "invalid": "invalid",
           "plugged_in": "plugged in",
           "waiting_for_charging": "waiting for charging",
-          "target_reached": "target reached"
+          "target_reached": "target reached",
+          "discharging": "discharging (V2L)"
         }
       },
       "charging_status_raw": {
@@ -161,7 +162,8 @@
           "not_connected": "not connected",
           "dc_connected": "dc connected",
           "plugged_not_charging": "plugged, not charging",
-          "charging": "charging"
+          "charging": "charging",
+          "v2l_connected": "V2L connected"
         }
       },
       "is_charger_connected": {
@@ -175,6 +177,15 @@
       },
       "charging_power": {
         "name": "Charging power"
+      },
+      "discharging_voltage": {
+        "name": "Discharging voltage"
+      },
+      "discharging_current": {
+        "name": "Discharging current"
+      },
+      "discharging_power": {
+        "name": "Discharging power"
       },
       "charging_time_remaining": {
         "name": "Charging time remaining"
