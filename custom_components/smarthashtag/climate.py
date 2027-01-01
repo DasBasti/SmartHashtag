@@ -73,7 +73,6 @@ class SmartConditioningMode(SmartHashtagEntity, ClimateEntity):
     _attr_min_temp = 16
     _attr_hvac_modes = [HVACMode.HEAT_COOL, HVACMode.OFF]
     _attr_hvac_mode = HVACMode.OFF
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE
         | ClimateEntityFeature.TURN_OFF
@@ -130,7 +129,8 @@ class SmartConditioningMode(SmartHashtagEntity, ClimateEntity):
         super()._handle_coordinator_update()
 
     @property
-    def temperature_unit(self):
+    def native_temperature_unit(self) -> str:
+        """Return the unit the vehicle reports temperatures in."""
         return UnitOfTemperature.CELSIUS
 
     @property
@@ -144,7 +144,7 @@ class SmartConditioningMode(SmartHashtagEntity, ClimateEntity):
         return 16
 
     @property
-    def target_temperature(self):
+    def native_target_temperature(self) -> float | None:
         """Return target temperature."""
         return self._temperature
 
@@ -167,7 +167,6 @@ class SmartConditioningMode(SmartHashtagEntity, ClimateEntity):
             self._temperature = self.coordinator.config_entry.options.get(
                 CONF_CONDITIONING_TEMP, DEFAULT_CONDITIONING_TEMP
             )
-            self._attr_target_temperature = self._temperature
         except Exception as e:
             LOGGER.error(f"Cannot access coordinator config: {e}")
 
@@ -273,11 +272,18 @@ class SmartConditioningMode(SmartHashtagEntity, ClimateEntity):
         self.async_write_ha_state()
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         if self._vehicle is None or self._vehicle.climate is None:
             return None
         return self._vehicle.climate.interior_temperature.value
+
+    # Home Assistant before 2026.11 only reads the names without native_. Newer
+    # versions ignore them, without a warning, when the class has both. Remove
+    # them once hacs.json requires 2026.11.
+    temperature_unit = native_temperature_unit
+    target_temperature = native_target_temperature
+    current_temperature = native_current_temperature
 
     def set_fan_mode(self, fan_mode: str) -> None:
         """Set the fan mode."""

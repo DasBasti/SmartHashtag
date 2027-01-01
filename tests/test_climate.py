@@ -230,11 +230,26 @@ async def test_climate_properties(hass: HomeAssistant, smart_fixture: respx.Rout
     # Check temperature attributes
     assert state.attributes.get("min_temp") == 16
     assert state.attributes.get("max_temp") == 30
-    # Current temperature is available
+    # Current and target temperature are available
     assert state.attributes.get("current_temperature") is not None
+    assert state.attributes.get("temperature") is not None
     hvac_modes = state.attributes.get("hvac_modes", [])
     assert HVACMode.HEAT_COOL in hvac_modes or "heat_cool" in hvac_modes
     assert HVACMode.OFF in hvac_modes or "off" in hvac_modes
+
+
+def test_climate_provides_old_and_native_temperature_names():
+    """Test that the class serves Home Assistant before and since 2026.11.
+
+    Home Assistant warns about a deprecated name unless the same class also
+    provides its native_ replacement, and about any deprecated _attr_ shorthand.
+    """
+    from custom_components.smarthashtag.climate import SmartConditioningMode
+
+    members = vars(SmartConditioningMode)
+    for name in ("temperature_unit", "current_temperature", "target_temperature"):
+        assert members[name] is members[f"native_{name}"]
+        assert f"_attr_{name}" not in members
 
 
 @pytest.mark.asyncio()
